@@ -2,7 +2,37 @@
   "schema": 1,
   "network": "sepolia",
   "chainId": 11155111,
-  "status": "awaiting-new-deployment",
-  "contracts": {},
-  "note": "Legacy addresses remain archived and unverified. Deploy repaired source and populate receipts/code hashes using scripts/deploy.cjs."
+  "status": "verified-source-v2",
+  "compiler": "0.8.20",
+  "optimizer": {
+    "enabled": true,
+    "runs": 200,
+    "viaIR": true
+  },
+  "contracts": {
+    "ProductRegistry": {
+      "address": "0x4A851E66AB367C657e26e2809DEab1cD22646c61",
+      "block": "12287145",
+      "transactionHash": "0x35624ab86975e471c53e4efc05dec127028a7155311cc7a6d7f55182089120af",
+      "sourceHash": "90532343144f596dac96b8881410eb305f95b7c74688e69721b398ad33ebb79c",
+      "abiHash": "c15f458805f2d035b70600a6e922123a3f38638c501f403d9f22c08e8db63de4",
+      "codeHash": "0xee3bcf4991f1256b410768bfb32aa61ee771b8b7360eaa1d568528844a6e5f85"
+    },
+    "VerificationRegistry": {
+      "address": "0x241F358cD090056d61b451491D266723e913F3f2",
+      "block": "12287146",
+      "transactionHash": "0x884854eaa27e268b92bcfffc323f294de9731f7b158c507d1bd34233ce2d8499",
+      "sourceHash": "59a58bd5203aa07d12f9ac78ea8d690db3bc5e86bcad8527195239e540fa0871",
+      "abiHash": "64be078920711aa182af165c5f89ca84e76e002aef81fa1e90ee3b14a129fa3b",
+      "codeHash": "0x44c8a9780ef4ac9cea3be3bede3aebe8029de5a50b40d96ad47fef1c8d7d3740"
+    },
+    "SupplyChainTracker": {
+      "address": "0x6D4bfF5e0631BD9ed082bDF148594c27042Dd775",
+      "block": "12287147",
+      "transactionHash": "0x9f4e1199291be3e82584029f7d2982df88b3e78754823a6af97f8d67e714dd3d",
+      "sourceHash": "54b8437d61ba3b88e17caa53258a275135595a5e4342c254d0740d4ba158e4d9",
+      "abiHash": "9a173eb8a45964d0bf529fcee91f7ee02194a61fab5894112c23205928ab7d9c",
+      "codeHash": "0x64ee8dfbd32349326bc6f52454731cd21b831adc2a01eaf5d9e7fa3e697921c5"
+    }
+  }
 }
