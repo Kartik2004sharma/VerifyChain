@@ -3,9 +3,13 @@ import {
   createPublicClient,
   http,
   isAddress,
-  zeroAddress,
+  isAddressEqual,
   keccak256,
+  parseEventLogs,
+  toHex,
+  zeroAddress,
 } from "viem";
+import { ProductRegistryABI } from "../lib/contracts/abis.ts";
 import { sepolia } from "../lib/domain/network.ts";
 const expected = JSON.parse(
   fs.readFileSync("lib/contracts/source-identity.json", "utf8"),
@@ -95,11 +99,22 @@ try {
   const receipt = await client.getTransactionReceipt({
     hash: process.env.RELEASE_TRANSACTION_HASH,
   });
+  const registrations = parseEventLogs({
+    abi: ProductRegistryABI,
+    eventName: "ProductRegistered",
+    logs: receipt.logs,
+  });
+  const productIdHash = keccak256(toHex(passport.productId));
   if (
     receipt.status !== "success" ||
-    receipt.to?.toLowerCase() !==
-      manifest.contracts.ProductRegistry.address.toLowerCase() ||
-    receipt.transactionHash !== passport.transactionHash
+    receipt.transactionHash !== passport.transactionHash ||
+    !registrations.some(
+      (log) =>
+        isAddressEqual(
+          log.address,
+          manifest.contracts.ProductRegistry.address,
+        ) && log.topics[1] === productIdHash,
+    )
   )
     throw new Error(
       "Registration receipt does not reconcile with public passport",
