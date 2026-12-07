@@ -352,6 +352,56 @@ test("one injected wallet state handles wrong-chain rejection, switch and discon
   ).toBeVisible();
 });
 
+test("multiple browser wallets connect through the selected provider", async ({
+  page,
+}) => {
+  await service(page);
+  await page.addInitScript(() => {
+    const address = "0x3333333333333333333333333333333333333333";
+    const wallets = [
+      ["MetaMask", "io.metamask", "11111111-1111-4111-8111-111111111111"],
+      ["Phantom", "app.phantom", "22222222-2222-4222-8222-222222222222"],
+    ];
+    function announceWallets() {
+      for (const [name, rdns, uuid] of wallets) {
+        let connected = false;
+        window.dispatchEvent(
+          new CustomEvent("eip6963:announceProvider", {
+            detail: {
+              info: { name, rdns, uuid, icon: "data:image/svg+xml,%3Csvg/%3E" },
+              provider: {
+                on() {},
+                removeListener() {},
+                async request({ method }: { method: string }) {
+                  if (method === "eth_accounts")
+                    return connected ? [address] : [];
+                  if (method === "eth_chainId") return "0xaa36a7";
+                  if (method === "eth_requestAccounts" && name === "Phantom") {
+                    connected = true;
+                    return [address];
+                  }
+                  throw new Error(`Unexpected ${name} request: ${method}`);
+                },
+              },
+            },
+          }),
+        );
+      }
+    }
+    window.addEventListener("eip6963:requestProvider", announceWallets);
+  });
+  await page.goto("/dashboard");
+  const picker = page.getByLabel("Browser wallet");
+  await expect(picker.getByRole("option", { name: "MetaMask" })).toBeAttached();
+  const connect = page.getByRole("button", { name: "Connect wallet" });
+  await expect(connect).toBeDisabled();
+  await picker.selectOption({ label: "Phantom" });
+  await connect.click();
+  await expect(
+    page.getByRole("button", { name: /0x3333.*3333.*Disconnect/ }),
+  ).toBeVisible();
+});
+
 test("camera denial leaves manual entry usable", async ({ page }) => {
   await service(page);
   // Denial is explicit: WebKit can otherwise wait indefinitely for a prompt.

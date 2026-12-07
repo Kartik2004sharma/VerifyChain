@@ -7,11 +7,34 @@ export function Wallet() {
   const { disconnect } = useDisconnect();
   const { switchChainAsync } = useSwitchChain();
   const [error, setError] = useState("");
+  const [walletId, setWalletId] = useState("");
+  const browserWallets = connectors.filter(({ id }) => id !== "injected");
+  const chooseWallet = !isConnected && browserWallets.length > 1;
+  const connector = chooseWallet
+    ? browserWallets.find(({ id }) => id === walletId)
+    : (browserWallets[0] ?? connectors[0]);
   return (
     <div className="wallet">
+      {chooseWallet && (
+        <select
+          aria-label="Browser wallet"
+          value={walletId}
+          onChange={(event) => setWalletId(event.target.value)}
+          disabled={isPending}
+        >
+          <option value="" disabled>
+            Choose a wallet
+          </option>
+          {browserWallets.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </select>
+      )}
       <button
         className="button small"
-        disabled={isPending}
+        disabled={isPending || (chooseWallet && !connector)}
         onClick={async () => {
           setError("");
           try {
@@ -19,7 +42,6 @@ export function Wallet() {
               await switchChainAsync({ chainId: 11155111 });
             else if (isConnected) disconnect();
             else {
-              const connector = connectors[0];
               if (!connector)
                 throw new Error(
                   "Install a browser wallet to register products.",
