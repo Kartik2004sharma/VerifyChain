@@ -79,16 +79,24 @@ export async function verifyProduct(input: unknown): Promise<Passport> {
       metadata: Passport["metadata"];
     // Only immutable IPFS CIDs accepted: contract-provided arbitrary URLs never fetched (SSRF boundary).
     if (/^ipfs:\/\/[a-zA-Z0-9]{46,100}$/.test(uri)) {
-      try {
-        const response = await fetch(
-          `https://gateway.pinata.cloud/ipfs/${uri.slice(7)}`,
-          {
-            signal: AbortSignal.timeout(6000),
+      const gateway = `https://gateway.pinata.cloud/ipfs/${uri.slice(7)}`;
+      for (const timeout of [6000, 8000]) {
+        try {
+          const response = await fetch(gateway, {
+            signal: AbortSignal.timeout(timeout),
             cache: "no-store",
             redirect: "error",
-          },
-        );
-        if (response.ok) {
+          });
+          if (!response.ok) {
+            await response.body?.cancel();
+            if (
+              response.status === 408 ||
+              response.status === 429 ||
+              response.status >= 500
+            )
+              continue;
+            break;
+          }
           const reader = response.body?.getReader();
           let bytes = 0;
           const chunks: Uint8Array[] = [];
@@ -116,9 +124,10 @@ export async function verifyProduct(input: unknown): Promise<Passport> {
           } catch {
             integrity = "mismatch";
           }
+          break;
+        } catch {
+          integrity = "unavailable";
         }
-      } catch {
-        integrity = "unavailable";
       }
     }
     let transactionHash: string | null = null;

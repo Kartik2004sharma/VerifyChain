@@ -27,6 +27,7 @@ const metadata = {
   origin: "Local",
   serial: "001",
 };
+const pinataFetch = vi.fn(async () => Response.json(metadata));
 const transport = http(process.env.LOCAL_INTEGRATION_RPC);
 const client = createPublicClient({ chain: sepolia, transport });
 let snapshot: string;
@@ -88,7 +89,7 @@ beforeAll(async () => {
   const original = global.fetch;
   vi.spyOn(global, "fetch").mockImplementation((url, options) =>
     String(url).startsWith("https://gateway.pinata.cloud/ipfs/")
-      ? Promise.resolve(Response.json(metadata))
+      ? pinataFetch()
       : original(url, options),
   );
   await write(
@@ -136,6 +137,14 @@ describe("Actual local Solidity through application read service; metadata retri
     });
     expect(r.status).toBe("success");
     expect(await products(owner)).toContain(metadata.productId);
+  });
+  it("recovers when Pinata temporarily fails on the first request", async () => {
+    pinataFetch.mockClear();
+    pinataFetch.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    const passport = await verifyProduct(metadata.productId);
+    expect(pinataFetch).toHaveBeenCalledTimes(2);
+    expect(passport.integrity).toBe("match");
+    expect(passport.metadata).toEqual(metadata);
   });
   it("not found is separate from counterfeit", async () =>
     expect((await verifyProduct("UNKNOWN")).status).toBe("not_found"));
