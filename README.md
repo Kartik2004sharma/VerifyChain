@@ -119,6 +119,8 @@ Configure values privately in `.env.local`. For Vercel, configure Preview and Pr
 | `NEXT_PUBLIC_SEPOLIA_RPC_URL`                                      | Browser, public | Read and simulation RPC; restrict provider origins because browser credentials are public |
 | `RELEASE_ORIGIN`, `RELEASE_PRODUCT_ID`, `RELEASE_TRANSACTION_HASH` | Release checks  | Actual hosted origin and user-approved registration evidence                              |
 
+If the Vercel Upstash integration injects `KV_REST_API_URL` and `KV_REST_API_TOKEN`, the app can use that pair directly. An explicitly configured Upstash pair takes precedence.
+
 Deployment-only credentials are documented in [`.env.contracts.example`](.env.contracts.example). Keep the deployer's private key local; never add it to Vercel, browser variables, source control, or chat. Environment files are ignored by Git.
 
 ## Verification

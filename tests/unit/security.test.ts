@@ -9,7 +9,10 @@ import {
 } from "@/lib/server/security";
 import { serverConfig } from "@/lib/server/config";
 import { verifyProduct } from "@/lib/server/chain";
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 describe("Configuration A03 V04", () => {
   it("fails closed without a manifest and RPC", () => {
     vi.stubEnv("SEPOLIA_RPC_URL", "");
@@ -64,10 +67,40 @@ describe("Upload authorization R06 and quota V10", () => {
       authorize(c.token + "f", "0x12", "https://verify.test"),
     ).rejects.toThrow();
   });
-  it("fails production quota without shared store", async () => {
+  it("uses the Vercel Redis integration credentials in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubEnv("KV_REST_API_URL", "https://redis.example.test");
+    vi.stubEnv("KV_REST_API_TOKEN", "integration-test-token");
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ result: 1 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(quota("x", 10, 60)).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://redis.example.test",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: "Bearer integration-test-token",
+        }),
+      }),
+    );
+  });
+  it("fails production quota without a complete credential pair", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubEnv("KV_REST_API_URL", "");
+    vi.stubEnv("KV_REST_API_TOKEN", "");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
     await expect(quota("x", 10, 60)).rejects.toThrow("missing");
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://explicit.example.test");
+    vi.stubEnv("KV_REST_API_URL", "https://integration.example.test");
+    vi.stubEnv("KV_REST_API_TOKEN", "integration-test-token");
+    await expect(quota("x", 10, 60)).rejects.toThrow("missing");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
   it("bounds request bytes and rejects non-object JSON", async () => {
     await expect(

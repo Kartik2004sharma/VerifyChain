@@ -8,8 +8,11 @@ export async function quota(
   seconds: number,
   once = false,
 ) {
-  const url = process.env.UPSTASH_REDIS_REST_URL,
-    token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const useExplicitConfig = Boolean(upstashUrl || upstashToken);
+  const url = useExplicitConfig ? upstashUrl : process.env.KV_REST_API_URL;
+  const token = useExplicitConfig ? upstashToken : process.env.KV_REST_API_TOKEN;
   if (url && token) {
     if (new URL(url).protocol !== "https:")
       throw new Error("Invalid quota service");
