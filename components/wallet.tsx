@@ -65,6 +65,11 @@ export function Wallet() {
             ? "Connecting…"
             : "Connect wallet"}
       </button>
+      {isConnected && chainId !== 11155111 && (
+        <button className="button small secondary" onClick={() => disconnect()}>
+          Disconnect
+        </button>
+      )}
       {error && (
         <p className="error" role="status">
           {error}
