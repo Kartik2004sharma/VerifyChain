@@ -110,14 +110,14 @@ export function Passport({ data }: { data: PassportData }) {
                 <span className="eyebrow">METADATA INTEGRITY</span>
                 <h3>
                   {data.integrity === "match"
-                    ? "Commitment matches"
+                    ? "Product details match"
                     : data.integrity === "mismatch"
                       ? "Content differs"
                       : "Metadata unavailable"}
                 </h3>
                 <p className="muted">
                   {data.integrity === "match"
-                    ? "Canonical product details match the on-chain hash."
+                    ? "The product details retrieved from IPFS match the hash stored on Ethereum Sepolia."
                     : "Registration and metadata availability are separate checks."}
                 </p>
               </div>
