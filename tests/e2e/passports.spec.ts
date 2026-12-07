@@ -328,6 +328,10 @@ test("one injected wallet state handles wrong-chain rejection, switch and discon
   await expect(
     page.getByRole("button", { name: "Switch to Sepolia" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Disconnect", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Connect wallet", exact: true })
+    .click();
   await page.getByRole("button", { name: "Switch to Sepolia" }).click();
   await expect(
     page.getByRole("button", { name: "Switch to Sepolia" }),
